@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Figurinhas da Rapaziada</title>
-<meta name="description" content="Figurinhas da pelada, editor com adesivos animados e textos, sorteio de times, mural da resenha e votação do craque e do perna de pau.">
+<meta name="description" content="Figurinhas da pelada, editor com adesivos animados e textos, sorteio de times, mural da resenha, votação do craque e do perna de pau e tabela do campeonato com artilharia e cartões.">
 <meta name="theme-color" content="#06281a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -34,7 +34,7 @@ h2{margin:4px 0 4px;font-size:20px}
 .btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 label{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:10px 0 6px}
-input[type=text],textarea,select{width:100%;background:#04170f;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px;outline:none}
+input[type=text],input[type=number],textarea,select{width:100%;background:#04170f;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px;outline:none}
 input[type=text]:focus,textarea:focus{border-color:var(--green)}
 textarea{resize:vertical;min-height:70px}
 .aviso{background:#fbbf2422;border:1px dashed var(--gold);color:#fde68a;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:14px}
@@ -98,8 +98,26 @@ input[type=color]{width:52px;height:42px;border:none;background:none;padding:0}
 .bar-bg{height:12px;background:#0007;border-radius:999px;overflow:hidden;margin-top:5px}
 .bar-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:999px;transition:width .4s}
 .pct{font-weight:900;color:var(--gold);min-width:52px;text-align:right}
+/* tabela / campeonato */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line)}
+table.classif{width:100%;min-width:540px;border-collapse:collapse;font-size:13px;background:#04170f}
+table.classif th{background:#0e422c;color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:9px 6px;text-align:center;white-space:nowrap}
+table.classif td{padding:9px 6px;text-align:center;border-top:1px solid #ffffff12;white-space:nowrap}
+table.classif td.tm{text-align:left;font-weight:800;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+table.classif td.pts{font-weight:900;color:var(--gold);font-size:15px}
+table.classif tr.zg td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+table.classif tr.zr td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+table.classif tr.zg{background:#22c55e14}
+table.classif tr.zr{background:#ef444414}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.reg{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #ffffff14}
+.reg .info{flex:1;min-width:0;font-size:15px;word-break:break-word}
+.reg .info small{color:var(--mut);display:block;font-size:12px}
+.iconbtn{background:#ffffff14;border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:11px;font-size:16px;flex:none}
+.badge-susp{background:var(--red);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.placar{font-weight:900;color:var(--gold)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(4,23,15,.96);border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mut);font-size:11px;font-weight:800;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button{flex:1;background:none;color:var(--mut);font-size:10px;font-weight:800;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button .ic{font-size:23px;line-height:1}
 nav button.on{color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#f0fdf4;color:#04170f;font-weight:800;padding:12px 18px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 10px 30px #000a}
@@ -223,6 +241,86 @@ nav button.on{color:var(--gold)}
     <button class="btn ghost" onclick="zerarVotos()">🔄 Nova votação</button>
   </div>
 </section>
+
+<!-- TABELA / CAMPEONATO -->
+<section class="tab" id="tab-tabela">
+  <h2>📊 Tabela do campeonato</h2>
+  <p class="sub">Classificação igual à do Brasileirão: vitória vale 3 pontos, empate 1. Registra o jogo que a tabela se calcula sozinha.</p>
+  <div class="aviso">📱 Nesta versão o campeonato fica salvo <b>neste aparelho</b>. Tabela com a galera toda acompanhando junta é o próximo passo.</div>
+
+  <div class="card">
+    <h2 style="font-size:18px">🛡️ Times</h2>
+    <label>Nome do time</label>
+    <div class="row">
+      <input type="text" id="timeNome" placeholder="Ex.: Colete Azul" maxlength="28">
+      <button class="btn small" style="flex:none" onclick="addTime()">➕ Pôr</button>
+    </div>
+    <label>Times do campeonato (<span id="qtdTimesCamp">0</span>)</label>
+    <div id="listaTimes"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">⚽ Registrar jogo</h2>
+    <label>Time da casa × visitante</label>
+    <div class="row">
+      <select id="jogoCasa"></select>
+      <select id="jogoFora"></select>
+    </div>
+    <label>Gols da casa × gols do visitante</label>
+    <div class="row">
+      <input type="number" id="golsCasa" min="0" max="99" value="0" inputmode="numeric">
+      <input type="number" id="golsFora" min="0" max="99" value="0" inputmode="numeric">
+    </div>
+    <button class="btn gold" id="btnSalvarJogo" style="margin-top:14px" onclick="salvarJogo()">✅ Salvar jogo</button>
+    <button class="btn ghost" id="btnCancelarJogo" style="margin-top:10px;display:none" onclick="cancelarEdicaoJogo()">Cancelar edição</button>
+    <label>Jogos registrados</label>
+    <div id="listaJogos"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">🏆 Classificação</h2>
+    <div class="tblwrap"><table class="classif">
+      <thead><tr><th>#</th><th style="text-align:left">Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th><th>%</th></tr></thead>
+      <tbody id="corpoTabela"></tbody>
+    </table></div>
+    <div class="legenda"><span>🟢 G4 (líder e zona de classificação)</span><span>🔴 Z4 (zona de rebaixamento)</span></div>
+    <p class="sub" style="margin-top:10px">P pontos · J jogos · V vitórias · E empates · D derrotas · GP gols pró · GC gols contra · SG saldo · % aproveitamento</p>
+    <button class="btn" onclick="zapTabela()">💬 Mandar a tabela no WhatsApp</button>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">👟 Artilharia</h2>
+    <label>Jogador</label>
+    <input type="text" id="artNome" placeholder="Ex.: Zé" maxlength="28">
+    <div class="row">
+      <div><label>Time</label><select id="artTime"></select></div>
+      <div style="flex:none;width:110px"><label>Gols</label><input type="number" id="artGols" min="1" max="99" value="1" inputmode="numeric"></div>
+    </div>
+    <button class="btn gold" id="btnSalvarGol" style="margin-top:14px" onclick="salvarGol()">⚽ Registrar gol(s)</button>
+    <button class="btn ghost" id="btnCancelarGol" style="margin-top:10px;display:none" onclick="cancelarEdicaoGol()">Cancelar edição</button>
+    <label>Ranking de artilheiros</label>
+    <div id="listaArtilharia"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px">🟨🟥 Cartões</h2>
+    <p class="sub">Regra da resenha: <b>3 amarelos ou 1 vermelho = suspenso</b> no próximo jogo.</p>
+    <label>Jogador</label>
+    <input type="text" id="cartNome" placeholder="Ex.: Beto" maxlength="28">
+    <label>Time</label>
+    <select id="cartTime"></select>
+    <div class="row">
+      <div><label>🟨 Amarelos</label><input type="number" id="cartAm" min="0" max="99" value="1" inputmode="numeric"></div>
+      <div><label>🟥 Vermelhos</label><input type="number" id="cartVm" min="0" max="99" value="0" inputmode="numeric"></div>
+    </div>
+    <button class="btn gold" id="btnSalvarCartao" style="margin-top:14px" onclick="salvarCartao()">🟨 Registrar cartão</button>
+    <button class="btn ghost" id="btnCancelarCartao" style="margin-top:10px;display:none" onclick="cancelarEdicaoCartao()">Cancelar edição</button>
+    <label>Cartões e suspensos</label>
+    <div id="listaCartoes"></div>
+  </div>
+
+  <button class="btn ghost" onclick="zerarCampeonato()">🔄 Zerar campeonato (mantém os times)</button>
+</section>
 </main>
 
 <nav>
@@ -231,6 +329,7 @@ nav button.on{color:var(--gold)}
   <button data-tab="sortear" onclick="go('sortear')"><span class="ic">🎲</span>Sortear</button>
   <button data-tab="mural" onclick="go('mural')"><span class="ic">🧱</span>Mural</button>
   <button data-tab="votacao" onclick="go('votacao')"><span class="ic">🏆</span>Votação</button>
+  <button data-tab="tabela" onclick="go('tabela')"><span class="ic">📊</span>Tabela</button>
 </nav>
 
 <div id="full">
@@ -456,9 +555,184 @@ function zapVotacao(){
   window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
 }
 
+/* ---------- TABELA / CAMPEONATO ---------- */
+let camp=store.get("camp",null);
+if(!camp||!Array.isArray(camp.times)){
+  camp={times:["🔵 Colete Azul","🔴 Colete Vermelho","🟡 Colete Amarelo","🟢 Colete Verde"].map((nome,i)=>({id:"t"+(i+1),nome})),jogos:[],gols:[],cartoes:[]};
+}
+camp.jogos=camp.jogos||[];camp.gols=camp.gols||[];camp.cartoes=camp.cartoes||[];
+let editJogoId=null,editGolId=null,editCartaoId=null;
+const nomeTime=id=>{const t=camp.times.find(x=>x.id===id);return t?t.nome:"(time apagado)"};
+const numOk=(v,min,max)=>{const n=parseInt(v,10);return Number.isInteger(n)&&n>=min&&n<=max?n:null};
+function salvarCamp(){store.set("camp",camp)}
+function opcoesTimes(selId){
+  const sel=$(selId),atual=sel.value;
+  sel.innerHTML=camp.times.length?camp.times.map(t=>`<option value="${t.id}">${esc(t.nome)}</option>`).join(""):'<option value="">Cadastra um time primeiro</option>';
+  if(camp.times.some(t=>t.id===atual))sel.value=atual;
+}
+function calcularTabela(){
+  const tab=camp.times.map(t=>({id:t.id,nome:t.nome,p:0,j:0,v:0,e:0,d:0,gp:0,gc:0}));
+  const porId={};tab.forEach(t=>porId[t.id]=t);
+  camp.jogos.forEach(jg=>{
+    const c=porId[jg.casa],f=porId[jg.fora];if(!c||!f)return;
+    c.j++;f.j++;c.gp+=jg.gc;c.gc+=jg.gf;f.gp+=jg.gf;f.gc+=jg.gc;
+    if(jg.gc>jg.gf){c.v++;c.p+=3;f.d++}
+    else if(jg.gc<jg.gf){f.v++;f.p+=3;c.d++}
+    else{c.e++;f.e++;c.p++;f.p++}
+  });
+  tab.forEach(t=>{t.sg=t.gp-t.gc;t.aprov=t.j?Math.round(t.p/(t.j*3)*100):0});
+  tab.sort((a,b)=>b.p-a.p||b.v-a.v||b.sg-a.sg||b.gp-a.gp||a.nome.localeCompare(b.nome,"pt-BR"));
+  return tab;
+}
+const suspenso=c=>c.vm>=1||c.am>=3;
+function renderCamp(){
+  salvarCamp();
+  $("qtdTimesCamp").textContent=camp.times.length;
+  $("listaTimes").innerHTML=camp.times.length?camp.times.map(t=>`<span class="chip">${esc(t.nome)}<button onclick="rmTime('${t.id}')" aria-label="remover time">✕</button></span>`).join(""):'<p class="empty">Nenhum time ainda. Põe os times do campeonato!</p>';
+  ["jogoCasa","jogoFora","artTime","cartTime"].forEach(opcoesTimes);
+  if(camp.times.length>1&&$("jogoCasa").value===$("jogoFora").value)$("jogoFora").selectedIndex=1;
+
+  const tab=calcularTabela(),n=tab.length;
+  $("corpoTabela").innerHTML=n?tab.map((t,i)=>{
+    const pos=i+1,cls=pos<=4?"zg":(pos>n-4?"zr":"");
+    return `<tr class="${cls}"><td><b>${pos}º</b></td><td class="tm">${esc(t.nome)}</td><td class="pts">${t.p}</td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td><td>${t.gp}</td><td>${t.gc}</td><td>${t.sg>0?"+"+t.sg:t.sg}</td><td>${t.aprov}%</td></tr>`;
+  }).join(""):'<tr><td colspan="11" style="color:var(--mut);padding:20px">Cadastra os times pra tabela aparecer 📊</td></tr>';
+
+  $("listaJogos").innerHTML=camp.jogos.length?[...camp.jogos].reverse().map(jg=>`
+    <div class="reg"><div class="info">${esc(nomeTime(jg.casa))} <span class="placar">${jg.gc} × ${jg.gf}</span> ${esc(nomeTime(jg.fora))}</div>
+    <button class="iconbtn" onclick="editarJogo('${jg.id}')" aria-label="editar jogo">✏️</button>
+    <button class="iconbtn" onclick="apagarJogo('${jg.id}')" aria-label="apagar jogo">🗑️</button></div>`).join("")
+    :'<p class="empty">Nenhum jogo registrado ainda.</p>';
+
+  const art=[...camp.gols].sort((a,b)=>b.qtd-a.qtd||a.jogador.localeCompare(b.jogador,"pt-BR"));
+  const medalha=i=>["🥇","🥈","🥉"][i]||(i+1)+"º";
+  $("listaArtilharia").innerHTML=art.length?art.map((g,i)=>`
+    <div class="reg"><div class="info">${medalha(i)} <b>${esc(g.jogador)}</b> — ${g.qtd} gol${g.qtd>1?"s":""}<small>${esc(nomeTime(g.timeId))}</small></div>
+    <button class="iconbtn" onclick="editarGol('${g.id}')" aria-label="editar artilheiro">✏️</button>
+    <button class="iconbtn" onclick="apagarGol('${g.id}')" aria-label="apagar artilheiro">🗑️</button></div>`).join("")
+    :'<p class="empty">Ninguém fez gol ainda. Registra o primeiro! ⚽</p>';
+
+  const cart=[...camp.cartoes].sort((a,b)=>(suspenso(b)-suspenso(a))||b.vm-a.vm||b.am-a.am||a.jogador.localeCompare(b.jogador,"pt-BR"));
+  $("listaCartoes").innerHTML=cart.length?cart.map(c=>`
+    <div class="reg"><div class="info"><b>${esc(c.jogador)}</b> ${"🟨".repeat(Math.min(c.am,6))}${c.am>6?" ×"+c.am:""} ${"🟥".repeat(Math.min(c.vm,3))}${c.vm>3?" ×"+c.vm:""}
+    <small>${esc(nomeTime(c.timeId))} · ${c.am} amarelo${c.am!==1?"s":""} · ${c.vm} vermelho${c.vm!==1?"s":""}</small></div>
+    ${suspenso(c)?'<span class="badge-susp">🚫 SUSPENSO</span>':""}
+    <button class="iconbtn" onclick="editarCartao('${c.id}')" aria-label="editar cartões">✏️</button>
+    <button class="iconbtn" onclick="apagarCartao('${c.id}')" aria-label="apagar cartões">🗑️</button></div>`).join("")
+    :'<p class="empty">Nenhum cartão. Jogo limpo, rapaziada! 👏</p>';
+}
+function addTime(){
+  const nome=$("timeNome").value.trim();if(!nome){toast("Escreve o nome do time 🛡️");return}
+  if(camp.times.some(t=>t.nome.toLowerCase()===nome.toLowerCase())){toast("Esse time já tá no campeonato 😉");return}
+  camp.times.push({id:"t"+Date.now(),nome});$("timeNome").value="";renderCamp();toast("Time no campeonato! 🛡️");
+}
+function rmTime(id){
+  if(!confirm("Apagar o time "+nomeTime(id)+"? Os jogos, gols e cartões dele também somem."))return;
+  camp.times=camp.times.filter(t=>t.id!==id);
+  camp.jogos=camp.jogos.filter(j=>j.casa!==id&&j.fora!==id);
+  camp.gols=camp.gols.filter(g=>g.timeId!==id);
+  camp.cartoes=camp.cartoes.filter(c=>c.timeId!==id);
+  renderCamp();toast("Time apagado 🗑️");
+}
+function salvarJogo(){
+  const casa=$("jogoCasa").value,fora=$("jogoFora").value;
+  const gc=numOk($("golsCasa").value,0,99),gf=numOk($("golsFora").value,0,99);
+  if(!casa||!fora){toast("Cadastra pelo menos 2 times primeiro 🛡️");return}
+  if(casa===fora){toast("Time não joga contra ele mesmo 😂 Escolhe outro visitante");return}
+  if(gc===null||gf===null){toast("Placar tem que ser número de 0 a 99 ⚽");return}
+  if(editJogoId){
+    const jg=camp.jogos.find(j=>j.id===editJogoId);
+    if(jg)Object.assign(jg,{casa,fora,gc,gf});
+    cancelarEdicaoJogo();toast("Jogo corrigido! ✅");
+  }else{
+    camp.jogos.push({id:"j"+Date.now(),casa,fora,gc,gf});
+    toast("Jogo registrado! Tabela atualizada 📊");
+  }
+  $("golsCasa").value=0;$("golsFora").value=0;renderCamp();
+}
+function editarJogo(id){
+  const jg=camp.jogos.find(j=>j.id===id);if(!jg)return;
+  editJogoId=id;$("jogoCasa").value=jg.casa;$("jogoFora").value=jg.fora;
+  $("golsCasa").value=jg.gc;$("golsFora").value=jg.gf;
+  $("btnSalvarJogo").textContent="✅ Salvar correção";$("btnCancelarJogo").style.display="flex";
+  $("btnSalvarJogo").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelarEdicaoJogo(){editJogoId=null;$("btnSalvarJogo").textContent="✅ Salvar jogo";$("btnCancelarJogo").style.display="none"}
+function apagarJogo(id){camp.jogos=camp.jogos.filter(j=>j.id!==id);if(editJogoId===id)cancelarEdicaoJogo();renderCamp();toast("Jogo apagado 🗑️")}
+function salvarGol(){
+  const jogador=$("artNome").value.trim(),timeId=$("artTime").value,qtd=numOk($("artGols").value,1,99);
+  if(!jogador){toast("Escreve o nome do artilheiro 👟");return}
+  if(!timeId){toast("Cadastra um time primeiro 🛡️");return}
+  if(qtd===null){toast("Quantidade de gols de 1 a 99 ⚽");return}
+  if(editGolId){
+    const g=camp.gols.find(x=>x.id===editGolId);
+    if(g)Object.assign(g,{jogador,timeId,qtd});
+    cancelarEdicaoGol();toast("Artilharia corrigida! ✅");
+  }else{
+    const ja=camp.gols.find(x=>x.jogador.toLowerCase()===jogador.toLowerCase()&&x.timeId===timeId);
+    if(ja)ja.qtd+=qtd;else camp.gols.push({id:"g"+Date.now(),jogador,timeId,qtd});
+    toast("Gol registrado! ⚽");
+  }
+  $("artNome").value="";$("artGols").value=1;renderCamp();
+}
+function editarGol(id){
+  const g=camp.gols.find(x=>x.id===id);if(!g)return;
+  editGolId=id;$("artNome").value=g.jogador;$("artTime").value=g.timeId;$("artGols").value=g.qtd;
+  $("btnSalvarGol").textContent="✅ Salvar correção";$("btnCancelarGol").style.display="flex";
+  $("btnSalvarGol").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelarEdicaoGol(){editGolId=null;$("btnSalvarGol").textContent="⚽ Registrar gol(s)";$("btnCancelarGol").style.display="none"}
+function apagarGol(id){camp.gols=camp.gols.filter(g=>g.id!==id);if(editGolId===id)cancelarEdicaoGol();renderCamp();toast("Registro apagado 🗑️")}
+function salvarCartao(){
+  const jogador=$("cartNome").value.trim(),timeId=$("cartTime").value;
+  const am=numOk($("cartAm").value,0,99),vm=numOk($("cartVm").value,0,99);
+  if(!jogador){toast("Escreve o nome do jogador 🟨");return}
+  if(!timeId){toast("Cadastra um time primeiro 🛡️");return}
+  if(am===null||vm===null){toast("Cartões de 0 a 99 🟨🟥");return}
+  if(am===0&&vm===0){toast("Põe pelo menos 1 cartão 🟨");return}
+  let reg;
+  if(editCartaoId){
+    reg=camp.cartoes.find(x=>x.id===editCartaoId);
+    if(reg)Object.assign(reg,{jogador,timeId,am,vm});
+    cancelarEdicaoCartao();toast("Cartões corrigidos! ✅");
+  }else{
+    reg=camp.cartoes.find(x=>x.jogador.toLowerCase()===jogador.toLowerCase()&&x.timeId===timeId);
+    if(reg){reg.am+=am;reg.vm+=vm}
+    else{reg={id:"c"+Date.now(),jogador,timeId,am,vm};camp.cartoes.push(reg)}
+    toast(suspenso(reg)?"🚫 "+jogador+" tá suspenso no próximo jogo!":"Cartão registrado 🟨");
+  }
+  $("cartNome").value="";$("cartAm").value=1;$("cartVm").value=0;renderCamp();
+}
+function editarCartao(id){
+  const c=camp.cartoes.find(x=>x.id===id);if(!c)return;
+  editCartaoId=id;$("cartNome").value=c.jogador;$("cartTime").value=c.timeId;
+  $("cartAm").value=c.am;$("cartVm").value=c.vm;
+  $("btnSalvarCartao").textContent="✅ Salvar correção";$("btnCancelarCartao").style.display="flex";
+  $("btnSalvarCartao").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelarEdicaoCartao(){editCartaoId=null;$("btnSalvarCartao").textContent="🟨 Registrar cartão";$("btnCancelarCartao").style.display="none"}
+function apagarCartao(id){camp.cartoes=camp.cartoes.filter(c=>c.id!==id);if(editCartaoId===id)cancelarEdicaoCartao();renderCamp();toast("Registro apagado 🗑️")}
+function zerarCampeonato(){
+  if(!confirm("Zerar o campeonato? Jogos, artilharia e cartões somem. Os times ficam."))return;
+  camp.jogos=[];camp.gols=[];camp.cartoes=[];
+  cancelarEdicaoJogo();cancelarEdicaoGol();cancelarEdicaoCartao();
+  renderCamp();toast("Campeonato zerado. Começa de novo! 🔄");
+}
+function zapTabela(){
+  const tab=calcularTabela();
+  if(!tab.length){toast("Cadastra os times primeiro 📊");return}
+  const linhas=tab.map((t,i)=>`${i+1}º ${t.nome} — ${t.p} pts (J${t.j} V${t.v} E${t.e} D${t.d} SG${t.sg>0?"+"+t.sg:t.sg} ${t.aprov}%)`);
+  const art=[...camp.gols].sort((a,b)=>b.qtd-a.qtd).slice(0,3);
+  const susp=camp.cartoes.filter(suspenso);
+  let txt="📊 *Tabela do campeonato — Figurinhas da Rapaziada*\n\n"+linhas.join("\n");
+  if(art.length)txt+="\n\n👟 *Artilharia*\n"+art.map((g,i)=>["🥇","🥈","🥉"][i]+" "+g.jogador+" ("+nomeTime(g.timeId)+") — "+g.qtd+" gol"+(g.qtd>1?"s":"")).join("\n");
+  if(susp.length)txt+="\n\n🚫 *Suspensos no próximo jogo*\n"+susp.map(c=>"• "+c.jogador+" ("+nomeTime(c.timeId)+")").join("\n");
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+}
+
 /* início */
 $("muralNome").value=store.get("apelido","");
-renderGrid();renderJog();renderPosts();renderVotos();
+renderGrid();renderJog();renderPosts();renderVotos();renderCamp();
 addTextoPadrao();
 function addTextoPadrao(){$("novoTexto").value="CRAQUE DEMAIS!";addTexto();addAdesivo("⭐","pulse")}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
