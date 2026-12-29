@@ -1,0 +1,16 @@
+{
+  "name": "Figurinhas da Rapaziada",
+  "short_name": "Figurinhas",
+  "description": "Figurinhas da pelada, editor com adesivos animados, sorteio de times, mural da resenha e votação do craque e do perna de pau.",
+  "lang": "pt-BR",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04170f",
+  "theme_color": "#06281a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
