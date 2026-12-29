@@ -138,6 +138,17 @@ nav button.on{color:var(--gold)}
 .molduras{display:flex;gap:8px;flex-wrap:wrap}
 .molduras button{background:#ffffff12;border:2px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px}
 .molduras button.on{border-color:var(--gold);color:var(--gold)}
+/* álbum bloqueado */
+.lockcard{text-align:center;background:linear-gradient(165deg,#3a2a05,#0b3524 55%);border:2px solid var(--gold);border-radius:22px;padding:26px 18px;box-shadow:0 12px 32px #0009}
+.lockcard .cadeado{font-size:74px;line-height:1;filter:drop-shadow(0 10px 16px #000a)}
+.lockcard h2{font-size:24px;margin:10px 0 6px}
+.lockcard .teaser{display:flex;justify-content:center;gap:10px;font-size:44px;margin:14px 0 4px;filter:blur(3px);opacity:.75;user-select:none}
+.lockcard .benef{text-align:left;max-width:340px;margin:12px auto}
+.lockcard .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.lockcard .opcao{background:#0006;border:1px solid var(--line);border-radius:16px;padding:13px 10px}
+.lockcard .opcao.destaque{border-color:var(--gold);background:#fbbf241c}
+.lockcard .opcao .preco{font-size:26px}
+.lockcard .opcao p{margin:2px 0 0;font-size:12px;color:var(--mut)}
 #stage.mold-ouro{border:8px solid var(--gold);box-shadow:inset 0 0 0 3px #b45309,0 0 22px #fbbf2488}
 #stage.mold-neon{border:8px solid #22d3ee;box-shadow:inset 0 0 0 3px #ec4899,0 0 22px #22d3ee88}
 #stage.mold-fogo{border:8px solid #ef4444;box-shadow:inset 0 0 0 3px #f59e0b,0 0 22px #ef444488}
@@ -156,20 +167,56 @@ nav button.on{color:var(--gold)}
 <main>
 <!-- FIGURINHAS -->
 <section class="tab on" id="tab-fig">
-  <h2>🖼️ Álbum da rapaziada</h2>
-  <p class="sub">Toca numa figurinha pra ver em <b>tela cheia</b>, curtir, baixar e mandar no grupo.</p>
-  <div class="row" style="margin-bottom:14px">
-    <button class="btn gold" onclick="go('criar')">✏️ Criar a minha</button>
-    <button class="btn ghost" onclick="document.getElementById('fotoInput').click()">📷 Da galeria</button>
+  <div id="albumBloqueado">
+    <div class="lockcard">
+      <div class="cadeado">🔒</div>
+      <h2>Álbum de figurinhas bloqueado</h2>
+      <p class="sub" style="margin-bottom:0">O álbum é a parte paga do app. Libera uma vez e a resenha fica completa:</p>
+      <div class="teaser" aria-hidden="true"><span>👑</span><span>🔥</span><span>😂</span><span>🧤</span></div>
+      <ul class="benef">
+        <li>🖼️ Todas as figurinhas da rapaziada em <b>tela cheia</b></li>
+        <li>⬇️ <b>Baixar</b> e 💬 <b>compartilhar</b> no WhatsApp</li>
+        <li>✏️ <b>Criar as suas</b> no editor e salvar no álbum</li>
+        <li>❤️ Curtir as figurinhas do álbum</li>
+      </ul>
+      <div class="opcoes">
+        <div class="opcao destaque">
+          <div class="preco">R$ 14,90</div>
+          <p>Álbum completo<br>pagamento único, pra sempre neste aparelho</p>
+        </div>
+        <div class="opcao">
+          <div class="preco">R$ 9,90</div>
+          <p>PRO por mês<br>libera o álbum + adesivos e molduras premium</p>
+        </div>
+      </div>
+      <button class="btn gold" onclick="zapAlbum()">💬 Liberar o álbum — R$ 14,90 no Pix</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="zapPro('mensal')">👑 Ou virar PRO — R$ 9,90/mês</button>
+      <p class="sub" style="margin:14px 0 0">Pagamento via <b>Pix combinado no WhatsApp</b>: você chama, combina o Pix, manda o comprovante e recebe um <b>código de ativação</b> pra colar aqui embaixo. Sem cobrança automática escondida. A ativação fica salva <b>neste aparelho</b>.</p>
+      <label style="text-align:left">🔑 Já pagou? Cola o código aqui</label>
+      <div class="row">
+        <input type="text" id="codigoAlbum" placeholder="Ex.: RAPAZIADA-XXXX" maxlength="40" autocapitalize="characters">
+        <button class="btn small gold" style="flex:none" onclick="ativarCodigo('codigoAlbum')">Liberar</button>
+      </div>
+      <p class="sub" style="margin:14px 0 0">Sortear times, mural, votação e tabela continuam <b>grátis</b> 🎲🧱🏆📊</p>
+    </div>
   </div>
-  <div class="grid" id="grid"></div>
-  <div id="bannerDivulgacao" style="margin-top:14px"></div>
+  <div id="albumLiberado" style="display:none">
+    <h2>🖼️ Álbum da rapaziada</h2>
+    <p class="sub">Toca numa figurinha pra ver em <b>tela cheia</b>, curtir, baixar e mandar no grupo.</p>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn gold" onclick="go('criar')">✏️ Criar a minha</button>
+      <button class="btn ghost" onclick="document.getElementById('fotoInput').click()">📷 Da galeria</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="bannerDivulgacao" style="margin-top:14px"></div>
+  </div>
 </section>
 
 <!-- EDITOR -->
 <section class="tab" id="tab-criar">
   <h2>✏️ Editor de figurinha</h2>
   <p class="sub">Põe foto ou fundo, texto estilo meme e adesivo animado. <b>Arrasta</b> cada item pra onde quiser.</p>
+  <div class="aviso" id="avisoEditorAlbum" style="display:none">🔒 <b>Prévia grátis:</b> pode montar a figurinha à vontade aqui. Pra <b>salvar no álbum, baixar e compartilhar</b>, precisa liberar o álbum (R$ 14,90 único ou PRO). <a href="#" onclick="go('fig');return false" style="color:#fde68a;font-weight:900">Liberar o álbum →</a></div>
   <div id="stage"></div>
   <div class="card" style="margin-top:14px">
     <label>Foto de fundo</label>
@@ -198,8 +245,8 @@ nav button.on{color:var(--gold)}
     </div>
     <p class="sub" style="margin-top:12px">Os adesivos se mexem aqui no editor. Ao baixar, a imagem sai com eles paradinhos no lugar (PNG) — igual foto da figurinha.</p>
     <div class="row">
-      <button class="btn gold" onclick="salvarFig(true)">💾 Salvar no álbum</button>
-      <button class="btn" onclick="salvarFig(false)">⬇️ Baixar</button>
+      <button class="btn gold" id="btnSalvarFig" onclick="salvarFig(true)">💾 Salvar no álbum</button>
+      <button class="btn" id="btnBaixarFig" onclick="salvarFig(false)">⬇️ Baixar</button>
     </div>
   </div>
 </section>
@@ -349,15 +396,16 @@ nav button.on{color:var(--gold)}
 <!-- PRO -->
 <section class="tab" id="tab-pro">
   <h2>👑 Seja PRO da Rapaziada</h2>
-  <p class="sub">O app continua <b>grátis</b> pra todo mundo. O PRO é um extra pra quem quer deixar a figurinha com cara de craque e apoiar o app.</p>
+  <p class="sub">Sortear times, mural, votação e tabela são <b>grátis</b>. O <b>álbum de figurinhas é pago</b> — e o PRO libera o álbum junto com todos os extras.</p>
   <div class="aviso" id="statusPro">Você está no plano grátis.</div>
   <div class="card">
     <h2 style="font-size:18px">O que o PRO libera de verdade</h2>
     <ul class="benef">
+      <li>🔓 <b>Álbum de figurinhas liberado</b> (tela cheia, baixar, compartilhar e criar as suas)</li>
       <li>👑 Adesivos premium dourados exclusivos no editor</li>
       <li>🖼️ Molduras premium (ouro, neon e fogo) nas figurinhas</li>
       <li>🏅 Selo PRO dourado nos seus posts do mural</li>
-      <li>♾️ Figurinhas ilimitadas no álbum (grátis: até 30)</li>
+      <li>♾️ Figurinhas próprias ilimitadas no álbum (pacote do álbum: até 30)</li>
       <li>🚫 Sem o banner de divulgação no álbum</li>
     </ul>
     <div class="row">
@@ -371,10 +419,12 @@ nav button.on{color:var(--gold)}
   <div class="card">
     <h2 style="font-size:18px">Pacotes avulsos (pagamento único)</h2>
     <p class="sub">Só quer um pedaço? Leva avulso, também via Pix no WhatsApp com código de ativação.</p>
-    <div class="row">
+    <button class="btn gold" onclick="zapAlbum()">🔓 Álbum de Figurinhas completo<br>R$ 14,90 único</button>
+    <div class="row" style="margin-top:10px">
       <button class="btn ghost" onclick="zapPacote('adesivos')">👑 Adesivos premium<br>R$ 4,90</button>
       <button class="btn ghost" onclick="zapPacote('molduras')">🖼️ Molduras premium<br>R$ 4,90</button>
     </div>
+    <p class="sub" style="margin-top:10px">Quem já é PRO <b>não paga o álbum de novo</b> — ele já vem liberado no PRO.</p>
   </div>
   <div class="card">
     <h2 style="font-size:18px">🔑 Já pagou? Ativa aqui</h2>
@@ -389,7 +439,7 @@ nav button.on{color:var(--gold)}
 </main>
 
 <nav>
-  <button class="on" data-tab="fig" onclick="go('fig')"><span class="ic">🖼️</span>Figurinhas</button>
+  <button class="on" data-tab="fig" onclick="go('fig')"><span class="ic">🖼️</span><span id="navFigLabel">Figurinhas 🔒</span></button>
   <button data-tab="criar" onclick="go('criar')"><span class="ic">✏️</span>Criar</button>
   <button data-tab="sortear" onclick="go('sortear')"><span class="ic">🎲</span>Sortear</button>
   <button data-tab="mural" onclick="go('mural')"><span class="ic">🧱</span>Mural</button>
@@ -424,14 +474,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
    Quem é PRO não vê o banner. Sem anúncio de terceiros. */
 const DIVULGACAO={ativo:true,rotulo:"Do mesmo criador",titulo:"🛍️ Garimpaê — achados e ofertas",texto:"Ofertas garimpadas pra você economizar. Toca pra conhecer!",link:"https://garimpa-web.vercel.app"};
 const ZAP_DONO="5521996516716"; /* WhatsApp do dono: Pix e comprovante são combinados lá */
-let pro=store.get("pro",{plano:null,expira:0,adesivos:false,molduras:false});
+let pro=store.get("pro",{plano:null,expira:0,album:false,adesivos:false,molduras:false});
 const isPro=()=>!!(pro.plano&&pro.expira>Date.now());
+const temAlbum=()=>isPro()||!!pro.album; /* álbum pago: PRO ativo ou pacote do álbum */
 const temAdesivosPro=()=>isPro()||!!pro.adesivos;
 const temMoldurasPro=()=>isPro()||!!pro.molduras;
 function zapDono(msg){window.open("https://wa.me/"+ZAP_DONO+"?text="+encodeURIComponent(msg),"_blank")}
 function zapPro(plano){
   const preco=plano==="anual"?"R$ 89,90/ano":"R$ 9,90/mês";
   zapDono("Olá! Quero ser PRO no Figurinhas da Rapaziada ("+plano+", "+preco+"). Como faço o Pix? Mando o comprovante aqui e você me passa o código de ativação 👑");
+}
+function zapAlbum(){
+  zapDono("Olá! Quero liberar o Álbum de Figurinhas do Figurinhas da Rapaziada (R$ 14,90, pagamento único). Como faço o Pix? Mando o comprovante aqui e você me passa o código de ativação 🔓");
 }
 function zapPacote(pacote){
   const nome=pacote==="adesivos"?"Pacote de Adesivos Premium":"Pacote de Molduras Premium";
@@ -442,32 +496,50 @@ function zapPacote(pacote){
 const CODIGOS={
   "RAPAZIADA-MES-2026":{tipo:"pro",plano:"mensal",dias:30},
   "RAPAZIADA-ANO-2026":{tipo:"pro",plano:"anual",dias:365},
+  "RAPAZIADA-ALBUM":{tipo:"album"},
   "RAPAZIADA-ADESIVOS":{tipo:"adesivos"},
   "RAPAZIADA-MOLDURAS":{tipo:"molduras"}
 };
-function ativarCodigo(){
-  const cod=$("codigoPro").value.trim().toUpperCase();
+function ativarCodigo(campoId){
+  const campo=$(campoId||"codigoPro");
+  const cod=campo.value.trim().toUpperCase();
   const regra=CODIGOS[cod];
   if(!regra){toast("Código não reconhecido 🤔 Confere e tenta de novo");return}
   if(regra.tipo==="pro"){
     const base=isPro()?pro.expira:Date.now();
     pro.plano=regra.plano;pro.expira=base+regra.dias*24*60*60*1000;
     toast("👑 PRO "+regra.plano+" ativado! Aproveita, craque!");
-  }else if(regra.tipo==="adesivos"){pro.adesivos=true;toast("👑 Adesivos premium liberados!")}
+  }else if(regra.tipo==="album"){pro.album=true;toast("🔓 Álbum de figurinhas liberado! Aproveita, craque!")}
+  else if(regra.tipo==="adesivos"){pro.adesivos=true;toast("👑 Adesivos premium liberados!")}
   else if(regra.tipo==="molduras"){pro.molduras=true;toast("🖼️ Molduras premium liberadas!")}
-  store.set("pro",pro);$("codigoPro").value="";renderPro();renderPosts();
+  store.set("pro",pro);campo.value="";renderPro();renderPosts();if(temAlbum())go("fig");
 }
 function renderPro(){
   const ativo=isPro();
   const btn=$("btnPro");btn.textContent=ativo?"👑 PRO ativo":"👑 Seja PRO";btn.classList.toggle("ativo",ativo);
-  const extras=[pro.adesivos&&"adesivos premium",pro.molduras&&"molduras premium"].filter(Boolean);
+  const extras=[pro.album&&"álbum de figurinhas",pro.adesivos&&"adesivos premium",pro.molduras&&"molduras premium"].filter(Boolean);
   $("statusPro").innerHTML=ativo
     ?"👑 <b>PRO "+esc(pro.plano)+" ativo</b> até "+new Date(pro.expira).toLocaleDateString("pt-BR")+". Obrigado por apoiar o app!"+(extras.length?" Pacotes avulsos: "+extras.join(", ")+".":"")
     :(extras.length?"Você tem pacote avulso ativo: <b>"+extras.join(", ")+"</b>. O PRO completo libera tudo de uma vez."
-      :"Você está no plano grátis — e ele continua completo pra jogar. O PRO é só um extra 👑");
+      :"Você está no plano grátis: sorteio, mural, votação e tabela liberados. O álbum de figurinhas é pago 🔒");
   $("bannerDivulgacao").innerHTML=(!ativo&&DIVULGACAO.ativo)
     ?'<a class="banner" href="'+esc(DIVULGACAO.link)+'" target="_blank" rel="noopener"><small>'+esc(DIVULGACAO.rotulo)+'</small><b>'+esc(DIVULGACAO.titulo)+'</b><span>'+esc(DIVULGACAO.texto)+'</span></a>':"";
-  renderAdesivosPro();renderMolduras();
+  renderAdesivosPro();renderMolduras();renderAlbum();
+}
+
+function renderAlbum(){
+  const liberado=temAlbum();
+  $("albumBloqueado").style.display=liberado?"none":"block";
+  $("albumLiberado").style.display=liberado?"block":"none";
+  $("navFigLabel").textContent=liberado?"Figurinhas":"Figurinhas 🔒";
+  $("avisoEditorAlbum").style.display=liberado?"none":"block";
+  $("btnSalvarFig").textContent=liberado?"💾 Salvar no álbum":"🔒 Salvar no álbum";
+  $("btnBaixarFig").textContent=liberado?"⬇️ Baixar":"🔒 Baixar";
+  if(liberado)renderGrid();
+}
+function travaAlbum(){
+  toast("🔒 Álbum bloqueado — libera pra ver, baixar e compartilhar");
+  go("fig");return false;
 }
 
 /* ---------- FIGURINHAS ---------- */
@@ -494,6 +566,7 @@ function renderGrid(){
 }
 let atual=null;
 function abrirFull(id){
+  if(!temAlbum())return travaAlbum();
   atual=todas().find(f=>f.id===id);if(!atual)return;
   $("fullArt").style.background=atual.bg||"#0b3524";
   $("fullArt").innerHTML=(atual.img?`<img src="${atual.img}" alt="">`:`<span class="big">${atual.emoji}</span>`)+`<span class="cap">${esc(atual.cap||"")}</span>`;
@@ -502,7 +575,7 @@ function abrirFull(id){
   if(document.documentElement.requestFullscreen&&!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{})}
 }
 function fecharFull(){$("full").classList.remove("on");if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-function curtirFull(){if(!atual)return;curtidas[atual.id]=(curtidas[atual.id]||0)+1;store.set("curtidas",curtidas);$("fullLike").textContent=`❤️ Curtir (${curtidas[atual.id]})`;renderGrid()}
+function curtirFull(){if(!temAlbum())return travaAlbum();if(!atual)return;curtidas[atual.id]=(curtidas[atual.id]||0)+1;store.set("curtidas",curtidas);$("fullLike").textContent=`❤️ Curtir (${curtidas[atual.id]})`;renderGrid()}
 async function figCanvas(f){
   const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");
   const grad=x.createLinearGradient(0,0,512,512);
@@ -515,8 +588,9 @@ async function figCanvas(f){
   return c;
 }
 function baixarCanvas(c,nome){const a=document.createElement("a");a.download=nome;a.href=c.toDataURL("image/png");a.click()}
-async function baixarFull(){if(!atual)return;baixarCanvas(await figCanvas(atual),"figurinha-rapaziada.png");toast("Figurinha baixada ⬇️")}
+async function baixarFull(){if(!temAlbum())return travaAlbum();if(!atual)return;baixarCanvas(await figCanvas(atual),"figurinha-rapaziada.png");toast("Figurinha baixada ⬇️")}
 async function compartilharFull(){
+  if(!temAlbum())return travaAlbum();
   if(!atual)return;const c=await figCanvas(atual);
   c.toBlob(async b=>{
     const arq=new File([b],"figurinha-rapaziada.png",{type:"image/png"});
@@ -611,11 +685,12 @@ async function editorCanvas(){
   return c;
 }
 async function salvarFig(noAlbum){
+  if(!temAlbum()){toast("🔒 Sua figurinha tá pronta na prévia! Libera o álbum pra salvar, baixar e compartilhar");go("fig");return}
   const c=await editorCanvas();
   if(noAlbum){
     const pequena=document.createElement("canvas");pequena.width=pequena.height=384;
     pequena.getContext("2d").drawImage(c,0,0,384,384);
-    if(!isPro()&&minhas.length>=30){toast("Álbum grátis cheio (30 figurinhas) 👑 No PRO é ilimitado!");go("pro");return}
+    if(!isPro()&&minhas.length>=30){toast("Álbum cheio (30 figurinhas próprias) 👑 No PRO é ilimitado!");go("pro");return}
     minhas.unshift({id:"minha"+Date.now(),img:pequena.toDataURL("image/jpeg",.82),cap:"",bg:"#0b3524"});
     store.set("minhas",minhas);renderGrid();toast("Salva no álbum! 🖼️");go("fig");
   }else{baixarCanvas(c,"minha-figurinha.png");toast("Figurinha baixada ⬇️")}
