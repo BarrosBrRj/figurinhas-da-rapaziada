@@ -123,6 +123,24 @@ nav button.on{color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#f0fdf4;color:#04170f;font-weight:800;padding:12px 18px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 10px 30px #000a}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:15px}
+/* PRO / monetização */
+#btnPro{margin-left:auto;flex:none;background:linear-gradient(180deg,#fde68a,var(--gold));color:#04170f;font-weight:900;font-size:13px;padding:10px 13px;border-radius:999px;box-shadow:0 3px 0 #b45309}
+#btnPro.ativo{background:linear-gradient(180deg,var(--green2),var(--green));box-shadow:0 3px 0 #15803d}
+.banner{display:block;text-decoration:none;color:var(--txt);background:linear-gradient(135deg,#7c2d12,#b45309);border:1px solid var(--gold);border-radius:16px;padding:13px 15px;margin-bottom:14px;box-shadow:0 6px 18px #0006}
+.banner b{color:#fde68a}.banner span{display:block;font-size:13px;color:#ffedd5;margin-top:2px}
+.banner small{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#fed7aa;font-weight:900}
+.preco{font-size:30px;font-weight:900;color:var(--gold)}
+.benef{list-style:none;margin:10px 0;padding:0;line-height:1.9;font-size:15px}
+.selo-pro{background:linear-gradient(180deg,#fde68a,var(--gold));color:#04170f;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;vertical-align:2px}
+.palette button.locked{opacity:.55;position:relative}
+.palette button.premium{border-color:var(--gold);background:#fbbf2426;box-shadow:0 0 12px #fbbf2455}
+.el.premium{filter:drop-shadow(0 0 10px #fbbf24) drop-shadow(0 6px 8px #000a)}
+.molduras{display:flex;gap:8px;flex-wrap:wrap}
+.molduras button{background:#ffffff12;border:2px solid var(--line);color:var(--txt);border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px}
+.molduras button.on{border-color:var(--gold);color:var(--gold)}
+#stage.mold-ouro{border:8px solid var(--gold);box-shadow:inset 0 0 0 3px #b45309,0 0 22px #fbbf2488}
+#stage.mold-neon{border:8px solid #22d3ee;box-shadow:inset 0 0 0 3px #ec4899,0 0 22px #22d3ee88}
+#stage.mold-fogo{border:8px solid #ef4444;box-shadow:inset 0 0 0 3px #f59e0b,0 0 22px #ef444488}
 </style>
 </head>
 <body>
@@ -132,6 +150,7 @@ nav button.on{color:var(--gold)}
     <h1>Figurinhas <span>da Rapaziada</span></h1>
     <p>Figurinha, resenha e pelada — sem complicação</p>
   </div>
+  <button id="btnPro" onclick="go('pro')">👑 Seja PRO</button>
 </header>
 
 <main>
@@ -144,6 +163,7 @@ nav button.on{color:var(--gold)}
     <button class="btn ghost" onclick="document.getElementById('fotoInput').click()">📷 Da galeria</button>
   </div>
   <div class="grid" id="grid"></div>
+  <div id="bannerDivulgacao" style="margin-top:14px"></div>
 </section>
 
 <!-- EDITOR -->
@@ -166,6 +186,10 @@ nav button.on{color:var(--gold)}
     </div>
     <label>Adesivos animados (toca pra pôr)</label>
     <div class="palette" id="adesivos"></div>
+    <label>👑 Adesivos premium dourados <span id="tagAdesivosPro"></span></label>
+    <div class="palette" id="adesivosPro"></div>
+    <label>🖼️ Moldura da figurinha <span id="tagMoldurasPro"></span></label>
+    <div class="molduras" id="molduras"></div>
     <label>Item selecionado: tamanho</label>
     <input type="range" id="tam" min="24" max="220" value="64" oninput="mudaTam(this.value)">
     <div class="row" style="align-items:center">
@@ -321,6 +345,47 @@ nav button.on{color:var(--gold)}
 
   <button class="btn ghost" onclick="zerarCampeonato()">🔄 Zerar campeonato (mantém os times)</button>
 </section>
+
+<!-- PRO -->
+<section class="tab" id="tab-pro">
+  <h2>👑 Seja PRO da Rapaziada</h2>
+  <p class="sub">O app continua <b>grátis</b> pra todo mundo. O PRO é um extra pra quem quer deixar a figurinha com cara de craque e apoiar o app.</p>
+  <div class="aviso" id="statusPro">Você está no plano grátis.</div>
+  <div class="card">
+    <h2 style="font-size:18px">O que o PRO libera de verdade</h2>
+    <ul class="benef">
+      <li>👑 Adesivos premium dourados exclusivos no editor</li>
+      <li>🖼️ Molduras premium (ouro, neon e fogo) nas figurinhas</li>
+      <li>🏅 Selo PRO dourado nos seus posts do mural</li>
+      <li>♾️ Figurinhas ilimitadas no álbum (grátis: até 30)</li>
+      <li>🚫 Sem o banner de divulgação no álbum</li>
+    </ul>
+    <div class="row">
+      <div><div class="preco">R$ 9,90</div><p class="sub">por mês</p></div>
+      <div><div class="preco">R$ 89,90</div><p class="sub">por ano (sai mais barato)</p></div>
+    </div>
+    <button class="btn gold" onclick="zapPro('mensal')">💬 Quero o PRO mensal — R$ 9,90</button>
+    <button class="btn" style="margin-top:10px" onclick="zapPro('anual')">💬 Quero o PRO anual — R$ 89,90</button>
+    <p class="sub" style="margin-top:12px">Pagamento via <b>Pix combinado no WhatsApp</b>: você chama, combina o Pix, manda o comprovante e recebe um <b>código de ativação</b> pra colar aqui embaixo. Sem cobrança automática escondida.</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size:18px">Pacotes avulsos (pagamento único)</h2>
+    <p class="sub">Só quer um pedaço? Leva avulso, também via Pix no WhatsApp com código de ativação.</p>
+    <div class="row">
+      <button class="btn ghost" onclick="zapPacote('adesivos')">👑 Adesivos premium<br>R$ 4,90</button>
+      <button class="btn ghost" onclick="zapPacote('molduras')">🖼️ Molduras premium<br>R$ 4,90</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:18px">🔑 Já pagou? Ativa aqui</h2>
+    <label>Código de ativação que você recebeu no WhatsApp</label>
+    <div class="row">
+      <input type="text" id="codigoPro" placeholder="Ex.: RAPAZIADA-XXXX" maxlength="40" autocapitalize="characters">
+      <button class="btn small gold" style="flex:none" onclick="ativarCodigo()">Ativar</button>
+    </div>
+    <p class="sub" style="margin-top:10px">A ativação fica salva <b>neste aparelho</b>. Trocou de celular? Chama no WhatsApp que a gente resolve.</p>
+  </div>
+</section>
 </main>
 
 <nav>
@@ -352,6 +417,58 @@ const store={get(k,d){try{const v=localStorage.getItem("fr_"+k);return v?JSON.pa
 let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 function go(tab){document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+tab));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));window.scrollTo({top:0})}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- MONETIZAÇÃO (PRO via Pix manual no WhatsApp) ---------- */
+/* EDITÁVEL PELO DONO: banner de divulgação dos outros apps dele.
+   Troque título/texto/link aqui. ativo:false esconde o banner pra todo mundo.
+   Quem é PRO não vê o banner. Sem anúncio de terceiros. */
+const DIVULGACAO={ativo:true,rotulo:"Do mesmo criador",titulo:"🛍️ Garimpaê — achados e ofertas",texto:"Ofertas garimpadas pra você economizar. Toca pra conhecer!",link:"https://garimpa-web.vercel.app"};
+const ZAP_DONO="5521996516716"; /* WhatsApp do dono: Pix e comprovante são combinados lá */
+let pro=store.get("pro",{plano:null,expira:0,adesivos:false,molduras:false});
+const isPro=()=>!!(pro.plano&&pro.expira>Date.now());
+const temAdesivosPro=()=>isPro()||!!pro.adesivos;
+const temMoldurasPro=()=>isPro()||!!pro.molduras;
+function zapDono(msg){window.open("https://wa.me/"+ZAP_DONO+"?text="+encodeURIComponent(msg),"_blank")}
+function zapPro(plano){
+  const preco=plano==="anual"?"R$ 89,90/ano":"R$ 9,90/mês";
+  zapDono("Olá! Quero ser PRO no Figurinhas da Rapaziada ("+plano+", "+preco+"). Como faço o Pix? Mando o comprovante aqui e você me passa o código de ativação 👑");
+}
+function zapPacote(pacote){
+  const nome=pacote==="adesivos"?"Pacote de Adesivos Premium":"Pacote de Molduras Premium";
+  zapDono("Olá! Quero o "+nome+" do Figurinhas da Rapaziada (R$ 4,90, pagamento único). Como faço o Pix? Mando o comprovante aqui e você me passa o código de ativação 👑");
+}
+/* Códigos de ativação manual: o dono passa o código no WhatsApp depois de
+   conferir o comprovante do Pix. Ver README.md ("Códigos PRO") pra lista. */
+const CODIGOS={
+  "RAPAZIADA-MES-2026":{tipo:"pro",plano:"mensal",dias:30},
+  "RAPAZIADA-ANO-2026":{tipo:"pro",plano:"anual",dias:365},
+  "RAPAZIADA-ADESIVOS":{tipo:"adesivos"},
+  "RAPAZIADA-MOLDURAS":{tipo:"molduras"}
+};
+function ativarCodigo(){
+  const cod=$("codigoPro").value.trim().toUpperCase();
+  const regra=CODIGOS[cod];
+  if(!regra){toast("Código não reconhecido 🤔 Confere e tenta de novo");return}
+  if(regra.tipo==="pro"){
+    const base=isPro()?pro.expira:Date.now();
+    pro.plano=regra.plano;pro.expira=base+regra.dias*24*60*60*1000;
+    toast("👑 PRO "+regra.plano+" ativado! Aproveita, craque!");
+  }else if(regra.tipo==="adesivos"){pro.adesivos=true;toast("👑 Adesivos premium liberados!")}
+  else if(regra.tipo==="molduras"){pro.molduras=true;toast("🖼️ Molduras premium liberadas!")}
+  store.set("pro",pro);$("codigoPro").value="";renderPro();renderPosts();
+}
+function renderPro(){
+  const ativo=isPro();
+  const btn=$("btnPro");btn.textContent=ativo?"👑 PRO ativo":"👑 Seja PRO";btn.classList.toggle("ativo",ativo);
+  const extras=[pro.adesivos&&"adesivos premium",pro.molduras&&"molduras premium"].filter(Boolean);
+  $("statusPro").innerHTML=ativo
+    ?"👑 <b>PRO "+esc(pro.plano)+" ativo</b> até "+new Date(pro.expira).toLocaleDateString("pt-BR")+". Obrigado por apoiar o app!"+(extras.length?" Pacotes avulsos: "+extras.join(", ")+".":"")
+    :(extras.length?"Você tem pacote avulso ativo: <b>"+extras.join(", ")+"</b>. O PRO completo libera tudo de uma vez."
+      :"Você está no plano grátis — e ele continua completo pra jogar. O PRO é só um extra 👑");
+  $("bannerDivulgacao").innerHTML=(!ativo&&DIVULGACAO.ativo)
+    ?'<a class="banner" href="'+esc(DIVULGACAO.link)+'" target="_blank" rel="noopener"><small>'+esc(DIVULGACAO.rotulo)+'</small><b>'+esc(DIVULGACAO.titulo)+'</b><span>'+esc(DIVULGACAO.texto)+'</span></a>':"";
+  renderAdesivosPro();renderMolduras();
+}
 
 /* ---------- FIGURINHAS ---------- */
 const exemplos=[
@@ -422,6 +539,32 @@ $("fotoInput").addEventListener("change",e=>{
 });
 const adesivos=[["⭐","pulse"],["🔥","shake"],["⚽","bounce"],["👑","pulse"],["😂","shake"],["❤️","pulse"],["💥","pulse"],["🏆","bounce"],["🦵","shake"],["🤡","spin"],["👏","bounce"],["🎉","spin"],["😎","pulse"],["🐢","bounce"],["🧤","pulse"],["💪","shake"]];
 $("adesivos").innerHTML=adesivos.map(a=>`<button onclick="addAdesivo('${a[0]}','${a[1]}')">${a[0]}</button>`).join("");
+const adesivosPro=[["👑","pulse"],["🏆","bounce"],["🥇","spin"],["💎","pulse"],["✨","pulse"],["🎖️","bounce"],["🌟","spin"],["🔱","shake"]];
+function renderAdesivosPro(){
+  const liberado=temAdesivosPro();
+  $("tagAdesivosPro").innerHTML=liberado?'<span class="selo-pro">LIBERADO</span>':'<span class="selo-pro">PRO</span>';
+  $("adesivosPro").innerHTML=adesivosPro.map(a=>liberado
+    ?`<button class="premium" onclick="addAdesivoPro('${a[0]}','${a[1]}')">${a[0]}</button>`
+    :`<button class="locked" onclick="travaPro('adesivos premium dourados')" aria-label="adesivo premium bloqueado">${a[0]}🔒</button>`).join("");
+}
+function addAdesivoPro(e,anim){const d=novoEl("stk premium anim-"+anim,e,80)}
+function travaPro(oQue){toast("👑 "+oQue+" é do PRO — toca pra conhecer");go("pro")}
+const molduras=[["","Sem moldura",false],["mold-ouro","🥇 Ouro",true],["mold-neon","💜 Neon",true],["mold-fogo","🔥 Fogo",true]];
+let molduraAtual="";
+function renderMolduras(){
+  const liberado=temMoldurasPro();
+  $("tagMoldurasPro").innerHTML=liberado?'<span class="selo-pro">LIBERADO</span>':'<span class="selo-pro">PRO</span>';
+  $("molduras").innerHTML=molduras.map(m=>{
+    const travada=m[2]&&!liberado;
+    return `<button class="${molduraAtual===m[0]?"on":""}" onclick="${travada?"travaPro('Molduras premium')":`mudaMoldura('${m[0]}')`}">${m[1]}${travada?" 🔒":""}</button>`;
+  }).join("");
+}
+function mudaMoldura(cls){
+  molduraAtual=cls;
+  stage.classList.remove("mold-ouro","mold-neon","mold-fogo");
+  if(cls)stage.classList.add(cls);
+  renderMolduras();
+}
 function novoEl(cls,conteudo,tam){
   const d=document.createElement("div");d.className="el "+cls;d.textContent=conteudo;
   d.style.left=(30+Math.random()*40)+"%";d.style.top=(30+Math.random()*40)+"%";d.style.fontSize=tam+"px";d.dataset.tam=tam;
@@ -459,6 +602,12 @@ async function editorCanvas(){
       linhas.forEach((l,i)=>{const y=py+(i-(linhas.length-1)/2)*tam*1.08;x.strokeText(l,px,y);x.fillStyle=d.style.color||"#fff";x.fillText(l,px,y)});
     }else{x.font=`${tam}px serif`;x.fillText(d.textContent,px,py)}
   });
+  if(molduraAtual){
+    const coresMold={"mold-ouro":["#fbbf24","#b45309"],"mold-neon":["#22d3ee","#ec4899"],"mold-fogo":["#ef4444","#f59e0b"]}[molduraAtual];
+    const gm=x.createLinearGradient(0,0,512,512);gm.addColorStop(0,coresMold[0]);gm.addColorStop(1,coresMold[1]);
+    x.strokeStyle=gm;x.lineWidth=26;x.strokeRect(13,13,486,486);
+    x.strokeStyle="#ffffff88";x.lineWidth=3;x.strokeRect(30,30,452,452);
+  }
   return c;
 }
 async function salvarFig(noAlbum){
@@ -466,8 +615,8 @@ async function salvarFig(noAlbum){
   if(noAlbum){
     const pequena=document.createElement("canvas");pequena.width=pequena.height=384;
     pequena.getContext("2d").drawImage(c,0,0,384,384);
+    if(!isPro()&&minhas.length>=30){toast("Álbum grátis cheio (30 figurinhas) 👑 No PRO é ilimitado!");go("pro");return}
     minhas.unshift({id:"minha"+Date.now(),img:pequena.toDataURL("image/jpeg",.82),cap:"",bg:"#0b3524"});
-    if(minhas.length>30)minhas=minhas.slice(0,30);
     store.set("minhas",minhas);renderGrid();toast("Salva no álbum! 🖼️");go("fig");
   }else{baixarCanvas(c,"minha-figurinha.png");toast("Figurinha baixada ⬇️")}
 }
@@ -505,7 +654,7 @@ let posts=store.get("posts",[{id:1,nome:"Capitão",txt:"Bem-vindo ao mural da ra
 function renderPosts(){
   $("posts").innerHTML=posts.length?posts.map(p=>`
    <div class="post">
-     <span class="who">${esc(p.nome)}</span> <span class="when">· ${new Date(p.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span>
+     <span class="who">${esc(p.nome)}</span>${p.pro?' <span class="selo-pro">👑 PRO</span>':""} <span class="when">· ${new Date(p.quando).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span>
      <p>${esc(p.txt)}</p>
      <div class="acts">
        <button class="btn ghost small" onclick="curtirPost(${p.id})">❤️ ${p.likes}</button>
@@ -519,7 +668,7 @@ function postar(){
   const nome=$("muralNome").value.trim()||"Rapaziada",txt=$("muralTxt").value.trim();
   if(!txt){toast("Escreve a resenha primeiro 😂");return}
   store.set("apelido",nome);
-  posts.unshift({id:Date.now(),nome,txt,quando:Date.now(),likes:0,comentarios:[]});
+  posts.unshift({id:Date.now(),nome,txt,quando:Date.now(),likes:0,comentarios:[],pro:isPro()});
   $("muralTxt").value="";renderPosts();toast("Postado no mural! 🧱");
 }
 function curtirPost(id){const p=posts.find(x=>x.id===id);if(p){p.likes++;renderPosts()}}
@@ -732,7 +881,7 @@ function zapTabela(){
 
 /* início */
 $("muralNome").value=store.get("apelido","");
-renderGrid();renderJog();renderPosts();renderVotos();renderCamp();
+renderGrid();renderJog();renderPosts();renderVotos();renderCamp();renderPro();
 addTextoPadrao();
 function addTextoPadrao(){$("novoTexto").value="CRAQUE DEMAIS!";addTexto();addAdesivo("⭐","pulse")}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
