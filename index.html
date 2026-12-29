@@ -6,6 +6,20 @@
 <title>Figurinhas da Rapaziada</title>
 <meta name="description" content="Figurinhas da pelada, editor com adesivos animados e textos, sorteio de times, mural da resenha, votação do craque e do perna de pau e tabela do campeonato com artilharia e cartões.">
 <meta name="theme-color" content="#06281a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Figurinhas da Rapaziada">
+<meta property="og:title" content="Figurinhas da Rapaziada — A resenha da pelada">
+<meta property="og:description" content="Crie, cole e zoe a galera! Figurinhas em tela cheia, editor com adesivos animados, sorteio de times, mural da resenha, votação do craque e do perna de pau e tabela do campeonato.">
+<meta property="og:url" content="https://figurinhas-da-rapaziada.vercel.app/">
+<meta property="og:image" content="https://figurinhas-da-rapaziada.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Capa do Figurinhas da Rapaziada: figurinhas do craque, do perna de pau e do paredão">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Figurinhas da Rapaziada — A resenha da pelada">
+<meta name="twitter:description" content="Crie, cole e zoe a galera! Figurinhas, sorteio de times, mural, votação e tabela da pelada.">
+<meta name="twitter:image" content="https://figurinhas-da-rapaziada.vercel.app/og.png">
+<link rel="preload" as="image" href="abertura.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -152,9 +166,14 @@ nav button.on{color:var(--gold)}
 #stage.mold-ouro{border:8px solid var(--gold);box-shadow:inset 0 0 0 3px #b45309,0 0 22px #fbbf2488}
 #stage.mold-neon{border:8px solid #22d3ee;box-shadow:inset 0 0 0 3px #ec4899,0 0 22px #22d3ee88}
 #stage.mold-fogo{border:8px solid #ef4444;box-shadow:inset 0 0 0 3px #f59e0b,0 0 22px #ef444488}
+#splash{position:fixed;inset:0;z-index:200;background:#04170f;display:grid;place-items:center;cursor:pointer;transition:opacity .45s}
+#splash img{width:100%;height:100%;object-fit:cover;object-position:center}
+#splash span{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#f0fdf4;font-size:13px;font-weight:700;text-shadow:0 2px 8px #000;opacity:.85}
+#splash.saindo{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="splash" role="button" aria-label="Entrar no Figurinhas da Rapaziada"><img src="abertura.jpg" alt="Figurinhas da Rapaziada — a resenha da pelada"><span>Toque para entrar</span></div>
 <header>
   <div class="logo">⚽</div>
   <div>
@@ -960,6 +979,10 @@ renderGrid();renderJog();renderPosts();renderVotos();renderCamp();renderPro();
 addTextoPadrao();
 function addTextoPadrao(){$("novoTexto").value="CRAQUE DEMAIS!";addTexto();addAdesivo("⭐","pulse")}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* abertura: mostra a capa uma vez ao abrir, some ao tocar ou em 2,2s */
+(function(){var sp=document.getElementById("splash");if(!sp)return;var saiu=false;
+function sair(){if(saiu)return;saiu=true;sp.classList.add("saindo");setTimeout(function(){sp.remove()},500)}
+sp.addEventListener("click",sair);setTimeout(sair,2200);})();
 </script>
 </body>
 </html>
