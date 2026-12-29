@@ -105,8 +105,12 @@ input[type=color]{width:52px;height:42px;border:none;background:none;padding:0}
 .post .when{color:var(--mut);font-size:12px}
 .post p{margin:8px 0;font-size:16px;line-height:1.45;word-break:break-word}
 .post .acts{display:flex;gap:8px}
-.comment{margin:8px 0 0 10px;padding:8px 10px;background:#0005;border-radius:10px;font-size:14px}
+.comment{margin:8px 0 0 10px;padding:8px 10px;background:#0005;border-radius:10px;font-size:14px;word-break:break-word}
 .comment b{color:var(--green2)}
+.commentform{display:flex;gap:8px;margin-top:10px}
+.commentform[hidden]{display:none}
+.commentform input{flex:1;min-width:0;padding:11px 12px}
+.commentform button{flex:none}
 .cand{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff14}
 .cand .nm{flex:1;font-weight:800;font-size:16px;word-break:break-word}
 .bar-bg{height:12px;background:#0007;border-radius:999px;overflow:hidden;margin-top:5px}
@@ -131,8 +135,9 @@ table.classif tr.zr{background:#ef444414}
 .badge-susp{background:var(--red);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .placar{font-weight:900;color:var(--gold)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(4,23,15,.96);border-top:2px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;color:var(--mut);font-size:10px;font-weight:800;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button{flex:1;min-width:0;background:none;color:var(--mut);font-size:10px;font-weight:800;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
 nav button .ic{font-size:23px;line-height:1}
+#navFigLabel{white-space:nowrap;font-size:9px;letter-spacing:-.4px}
 nav button.on{color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#f0fdf4;color:#04170f;font-weight:800;padding:12px 18px;border-radius:999px;z-index:80;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 10px 30px #000a}
 #toast.on{opacity:1;transform:translateX(-50%)}
@@ -167,7 +172,7 @@ nav button.on{color:var(--gold)}
 #stage.mold-neon{border:8px solid #22d3ee;box-shadow:inset 0 0 0 3px #ec4899,0 0 22px #22d3ee88}
 #stage.mold-fogo{border:8px solid #ef4444;box-shadow:inset 0 0 0 3px #f59e0b,0 0 22px #ef444488}
 #splash{position:fixed;inset:0;z-index:200;background:#04170f;display:grid;place-items:center;cursor:pointer;transition:opacity .45s}
-#splash img{width:100%;height:100%;object-fit:cover;object-position:center}
+#splash img{width:100%;height:100%;object-fit:contain;object-position:center}
 #splash span{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#f0fdf4;font-size:13px;font-weight:700;text-shadow:0 2px 8px #000;opacity:.85}
 #splash.saindo{opacity:0;pointer-events:none}
 </style>
@@ -277,8 +282,8 @@ nav button.on{color:var(--gold)}
   <div class="card">
     <label>Nome do jogador</label>
     <div class="row">
-      <input type="text" id="jogNome" placeholder="Ex.: Zé" maxlength="24">
-      <select id="jogNivel" style="flex:none;width:118px">
+      <input type="text" id="jogNome" placeholder="Ex.: Zé" maxlength="24" style="min-width:0">
+      <select id="jogNivel" style="flex:none;width:152px;padding:13px 8px;font-size:15px">
         <option value="3">⭐⭐⭐ Craque</option>
         <option value="2" selected>⭐⭐ Bom</option>
         <option value="1">⭐ Perna de pau</option>
@@ -754,6 +759,10 @@ function renderPosts(){
        <button class="btn ghost small" onclick="curtirPost(${p.id})">❤️ ${p.likes}</button>
        <button class="btn ghost small" onclick="comentar(${p.id})">💬 Comentar</button>
      </div>
+     <div class="commentform" id="cf-${p.id}" hidden>
+       <input type="text" id="ci-${p.id}" placeholder="Solta o comentário 😂" maxlength="280" enterkeyhint="send" onkeydown="if(event.key==='Enter')enviarComentario(${p.id})">
+       <button class="btn small gold" onclick="enviarComentario(${p.id})">Enviar</button>
+     </div>
      ${p.comentarios.map(c=>`<div class="comment"><b>${esc(c.nome)}:</b> ${esc(c.txt)}</div>`).join("")}
    </div>`).join(""):'<p class="empty">Mural vazio. Solta a primeira resenha!</p>';
   store.set("posts",posts);
@@ -767,10 +776,18 @@ function postar(){
 }
 function curtirPost(id){const p=posts.find(x=>x.id===id);if(p){p.likes++;renderPosts()}}
 function comentar(id){
-  const nome=store.get("apelido","")||prompt("Seu apelido:")||"Rapaziada";
-  const txt=prompt("Seu comentário:");if(!txt)return;
-  store.set("apelido",nome);
-  const p=posts.find(x=>x.id===id);if(p){p.comentarios.push({nome,txt});renderPosts()}
+  const form=$("cf-"+id);if(!form)return;
+  form.hidden=!form.hidden;
+  if(!form.hidden)$("ci-"+id).focus();
+}
+function enviarComentario(id){
+  const campo=$("ci-"+id);if(!campo)return;
+  const txt=campo.value.trim();
+  if(!txt){toast("Escreve o comentário primeiro 😂");campo.focus();return}
+  const nome=$("muralNome").value.trim()||store.get("apelido","")||"Rapaziada";
+  store.set("apelido",nome);$("muralNome").value=nome;
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  p.comentarios.push({nome,txt});renderPosts();toast("Comentário postado! 💬");
 }
 
 /* ---------- VOTAÇÃO ---------- */
